@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Cyber Attack Dashboard </title>
+
+<style>
+
+body{
+margin:0;
+font-family:monospace;
+background:#0a0a0f;
+color:white;
+}
+
+
+
+#login{
+position:absolute;
+width:100%;
+height:100%;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+background:black;
+z-index:5;
+}
+
+input,button,select{
+padding:10px;
+margin:5px;
+background:black;
+color:cyan;
+border:1px solid cyan;
+}
+
+
+
+header{
+background:#111;
+padding:10px;
+display:flex;
+justify-content:space-between;
+border-bottom:2px solid cyan;
+}
+
+
+
+.container{
+display:grid;
+grid-template-columns:250px 1fr 350px;
+height:90vh;
+}
+
+
+
+aside{
+background:#111;
+padding:20px;
+}
+
+
+
+main{
+padding:10px;
+}
+
+
+
+.panel{
+background:#111;
+padding:10px;
+}
+
+.box{
+border-left:4px solid cyan;
+padding:10px;
+margin:10px 0;
+}
+
+.red{border-color:red;}
+.green{border-color:lime;}
+.yellow{border-color:orange;}
+
+
+
+#log{
+background:black;
+height:200px;
+overflow:auto;
+color:lime;
+padding:5px;
+font-size:12px;
+}
+
+
+
+table{
+width:100%;
+border-collapse:collapse;
+font-size:12px;
+}
+
+td,th{
+border:1px solid #333;
+padding:4px;
+}
+
+
+
+#bar{
+height:20px;
+background:red;
+width:0%;
+}
+
+</style>
+</head>
+
+<body>
+
+
+
+<div id="login">
+
+<h2>LOGIN</h2>
+
+<input id="user" placeholder="user">
+<input id="pass" placeholder="pass">
+
+<button onclick="enter()">ENTER</button>
+
+</div>
+
+
+<div id="app" style="display:none">
+
+<header>
+
+<div>
+User: <span id="uname"></span>
+</div>
+
+<div id="clock"></div>
+
+<button onclick="logout()">LOGOUT</button>
+
+</header>
+
+
+<div class="container">
+
+
+
+<aside>
+
+<button onclick="start()">START</button>
+<button onclick="stop()">STOP</button>
+<button onclick="resetAll()">RESET</button>
+
+Speed
+
+<select onchange="changeSpeed(this.value)">
+<option value="1000">Normal</option>
+<option value="500">Fast</option>
+<option value="2000">Slow</option>
+</select>
+
+</aside>
+
+
+
+
+<main>
+
+<h3>Live Attack Monitor</h3>
+
+<div id="log"></div>
+
+<h3>Attack Table</h3>
+
+<table>
+
+<tr>
+<th>Type</th>
+<th>IP</th>
+</tr>
+
+<tbody id="table"></tbody>
+
+</table>
+
+</main>
+
+
+
+<section class="panel">
+
+<div class="box green">
+
+Total Attacks
+
+<h2 id="count">0</h2>
+
+</div>
+
+<div class="box red">
+
+Threat Level
+
+<h2 id="level">LOW</h2>
+
+</div>
+
+<div class="box">
+
+Load
+
+<div id="bar"></div>
+
+</div>
+
+</section>
+
+</div>
+
+</div>
+
+
+
+<script>
+
+let running=false;
+let total=0;
+let speed=1000;
+let timer;
+
+let types=["SQL","DDOS","BRUTE","SCAN","XSS"];
+let ips=["192.168.1.1","45.22.1.5","10.0.0.2","172.16.0.8","8.8.8.8"];
+
+let logBox=document.getElementById("log");
+
+
+
+function enter(){
+
+if(user.value=="admin" && pass.value=="1234"){
+
+login.style.display="none";
+app.style.display="block";
+uname.innerText=user.value;
+
+}
+
+}
+
+function logout(){
+location.reload();
+}
+
+
+
+
+setInterval(()=>{
+
+clock.innerText=new Date().toLocaleString();
+
+},1000);
+
+
+
+
+function beep(){
+
+let a=new AudioContext();
+let o=a.createOscillator();
+
+o.connect(a.destination);
+o.start();
+o.stop(a.currentTime+0.05);
+
+}
+
+
+
+function log(txt){
+
+let d=document.createElement("div");
+
+d.innerText=txt;
+
+logBox.appendChild(d);
+
+logBox.scrollTop=9999;
+
+beep();
+
+}
+
+
+
+
+function start(){
+
+running=true;
+
+clearInterval(timer);
+
+timer=setInterval(run,speed);
+
+}
+
+function stop(){
+
+running=false;
+
+clearInterval(timer);
+
+}
+
+function changeSpeed(s){
+
+speed=s;
+
+if(running){
+
+start();
+
+}
+
+}
+
+
+
+
+function resetAll(){
+
+stop();
+
+total=0;
+
+count.innerText=0;
+
+level.innerText="LOW";
+
+logBox.innerHTML="";
+table.innerHTML="";
+
+bar.style.width="0%";
+
+}
+
+
+
+
+function run(){
+
+if(!running) return;
+
+total++;
+
+count.innerText=total;
+
+let t=types[Math.floor(Math.random()*types.length)];
+let ip=ips[Math.floor(Math.random()*ips.length)];
+
+log("ATTACK "+t+" FROM "+ip);
+
+
+
+
+let row=document.createElement("tr");
+
+row.innerHTML="<td>"+t+"</td><td>"+ip+"</td>";
+
+table.appendChild(row);
+
+
+
+
+if(total>5) level.innerText="MEDIUM";
+if(total>10) level.innerText="HIGH";
+if(total>20) level.innerText="CRITICAL";
+
+
+
+
+bar.style.width=(total%100)+"%";
+
+}
+
+</script>
+
+</body>
+</html>
